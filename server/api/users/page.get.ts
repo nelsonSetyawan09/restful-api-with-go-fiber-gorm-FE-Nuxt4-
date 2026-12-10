@@ -1,4 +1,4 @@
-import { USERS } from "@/utils/mockUsers";
+import { USERS } from "~/utils/mockUsers";
 
 const PAGE_SIZE = 10;
 

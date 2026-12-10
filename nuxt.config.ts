@@ -7,7 +7,6 @@ export default defineNuxtConfig({
   modules: [
     "@nuxtjs/tailwindcss",
     "shadcn-nuxt",
-    "nuxt-charts",
     "@nuxt/image",
     "@vueuse/nuxt",
   ],

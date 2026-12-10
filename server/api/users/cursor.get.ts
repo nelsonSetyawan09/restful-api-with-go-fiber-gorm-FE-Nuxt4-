@@ -1,5 +1,5 @@
 // server/uapi/users/TextCursor.get.ts
-import { USERS } from "@/utils/mockUsers";
+import { USERS } from "~/utils/mockUsers";
 import { getQuery } from "h3";
 
 export default defineEventHandler(async (event) => {
