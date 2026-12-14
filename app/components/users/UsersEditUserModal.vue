@@ -21,7 +21,7 @@ const closeDialog = () => emit("update:open", false);
 </script>
 
 <template>
-  <SV-Dialog :open="isEditOpen">
+  <SV-Dialog :open="isEditOpen" @update:open="emit('update:open', $event)">
     <SV-DialogContent :showCloseButton="false">
       <SV-DialogHeader>
         <SV-DialogTitle>Edit User</SV-DialogTitle>

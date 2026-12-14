@@ -6,7 +6,7 @@ export interface User {
   img?: string;
   address?: string;
   phone?: string;
-  status?: string;
-  country?: string;
-  company?: string;
+  role: string;
+  created_at: string;
+  update_at: string;
 }

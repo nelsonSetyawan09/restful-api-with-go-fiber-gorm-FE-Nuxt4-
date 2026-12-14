@@ -9,9 +9,15 @@ export default defineNuxtConfig({
     "shadcn-nuxt",
     "@nuxt/image",
     "@vueuse/nuxt",
+    "@pinia/nuxt",
   ],
   shadcn: {
     prefix: "SV-",
     componentDir: "@/components/ui",
+  },
+  runtimeConfig: {
+    public: {
+      apiBase: process.env.BASE_API || "",
+    },
   },
 });

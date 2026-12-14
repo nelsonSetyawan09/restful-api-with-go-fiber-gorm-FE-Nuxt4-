@@ -32,13 +32,26 @@ const { sortBy, sortOrder, handleSort } = useTableSorting<User>(
   "asc",
 );
 
-const { selectedIds, isAllSelected, toggleRowSelection, toggleAllSelection } =
-  useTableSelection(rows, "id");
+const {
+  selectedIds,
+  isAllSelected,
+  toggleRowSelection,
+  toggleAllSelection,
+  clearSelection,
+} = useTableSelection(rows, "id");
 
-const { pageSize, cursor, nextCursor, prevCursor, next, prev, setCursors } =
-  useCursorPagination({
-    defaultPageSize,
-  });
+const {
+  pageSize,
+  cursor,
+  nextCursor,
+  prevCursor,
+  next,
+  prev,
+  setCursors,
+  resetCursor,
+} = useCursorPagination({
+  defaultPageSize,
+});
 
 // ==========================================
 // EDIT USER
@@ -94,10 +107,23 @@ async function fetchData() {
 // WATCH
 // ==========================================
 
+// Watch query parameters
+watch([pageSize, sortBy, sortOrder], () => {
+  clearSelection();
+
+  if (cursor.value !== null) {
+    resetCursor(); // ibaratkan page, dikembalikan ke page=1
+    // return;
+  }
+
+  fetchData();
+});
+
+// Watch cursor
 watch(
-  [cursor, pageSize, sortBy, sortOrder],
+  cursor,
   () => {
-    selectedIds.value = new Set();
+    clearSelection();
     fetchData();
   },
   { immediate: true },
@@ -218,7 +244,7 @@ watch(
     </TableBaseGridTable>
 
     <!-- EDIT DIALOG -->
-    <UsersEditUserDialog
+    <UsersEditUserModal
       :user-data="userDataEdit"
       :is-edit-open="isEditOpen"
       @update:open="isEditOpen = $event"
