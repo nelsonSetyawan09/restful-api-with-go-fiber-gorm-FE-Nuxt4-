@@ -7,7 +7,7 @@ import {
   Tooltip,
   TooltipTrigger,
   TooltipContent,
-} from "~/components/UI/tooltip";
+} from "~/components/ui/tooltip";
 
 defineProps<{
   id: number;

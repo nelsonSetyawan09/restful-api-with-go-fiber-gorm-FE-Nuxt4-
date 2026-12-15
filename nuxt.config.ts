@@ -9,19 +9,15 @@ export default defineNuxtConfig({
     "shadcn-nuxt",
     "@nuxt/image",
     "@vueuse/nuxt",
+    "@pinia/nuxt",
   ],
   shadcn: {
-    /**
-     * Prefix for all the imported component.
-     * @default "Ui"
-     */
     prefix: "SV-",
-    /**
-     * Directory that the component lives in.
-     * Will respect the Nuxt aliases.
-     * @link https://nuxt.com/docs/api/nuxt-config#alias
-     * @default "@/components/ui"
-     */
     componentDir: "@/components/ui",
+  },
+  runtimeConfig: {
+    public: {
+      apiBase: process.env.BASE_API || "",
+    },
   },
 });

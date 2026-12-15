@@ -13,7 +13,7 @@ defineEmits<{
 </script>
 
 <template>
-  <div class="flex justify-end gap-2 mt-4">
+  <div class="flex justify-end gap-2">
     <button
       class="px-3 py-1 border rounded disabled:opacity-50"
       :disabled="!hasPrev || loading"
