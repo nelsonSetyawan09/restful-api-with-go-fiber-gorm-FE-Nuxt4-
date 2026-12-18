@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
-
 const props = defineProps<{
   src?: string;
   alt?: string;
@@ -12,7 +10,7 @@ watch(
   () => props.src,
   () => {
     hasError.value = false;
-  }
+  },
 );
 </script>
 

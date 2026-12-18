@@ -1,48 +1,34 @@
-import type { LoginPayload, LoginResponse } from "~/types/auth";
-
 export default defineEventHandler(async (event) => {
-  const config = useRuntimeConfig();
   const body = await readBody<LoginPayload>(event);
+  if (!body?.email || !body?.password) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: "Email dan password wajib diisi",
+    });
+  }
 
   try {
-    const response = await $fetch<LoginResponse>(
-      `${config.public.apiBase}/auth/login`,
-      {
-        method: "POST",
-        body,
-      },
-    );
-
-    // Access Token
-    setCookie(event, "access_token", response.data.access_token, {
-      httpOnly: true,
-      sameSite: "lax",
-      secure: false,
-      path: "/",
-      maxAge: response.data.expires_in,
+    const res = await backend<LoginResponse>("/auth/login", {
+      method: "POST",
+      body: { email: body.email, password: body.password },
     });
 
-    // Refresh Token
-    setCookie(event, "refresh_token", response.data.refresh_token, {
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      path: "/",
-      maxAge: response.data.refresh_expires_in,
+    // hanya admin yang boleh masuk
+    if (!isAdmin(res.data.user)) {
+      throw createError({
+        statusCode: 403,
+        statusMessage: "Akses ditolak: hanya admin yang boleh masuk",
+      });
+    }
+
+    await setUserSession(event, {
+      user: res.data.user,
+      secure: toSecure(res.data),
+      loggedInAt: Date.now(),
     });
 
-    return {
-      status: response.status,
-      message: response.message,
-      data: {
-        user: response.data.user,
-      },
-    };
-  } catch (error: any) {
-    throw createError({
-      statusCode: error.status || 401,
-      statusMessage: error.message || "Login gagal",
-      data: null,
-    });
+    return { user: res.data.user }; // token TIDAK dikirim ke browser
+  } catch (e) {
+    backendError(e);
   }
 });

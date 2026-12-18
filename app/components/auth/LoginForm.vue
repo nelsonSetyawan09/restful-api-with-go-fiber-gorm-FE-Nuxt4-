@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { Eye, EyeOff } from "lucide-vue-next";
-import { authService } from "~/services/auth";
-import type { LoginPayload } from "~/types/auth";
-import { useAuthStore } from "~/stores/user";
 
 const dataLogin = ref<LoginPayload>({
   email: "",
@@ -12,7 +9,7 @@ const dataLogin = ref<LoginPayload>({
 const showPassword = ref(false);
 const isLoading = ref(false);
 const errorMessage = ref("");
-const userStore = useAuthStore();
+const useAuth = useAuthStore();
 
 async function handleSubmit() {
   if (isLoading.value) return;
@@ -20,10 +17,8 @@ async function handleSubmit() {
   errorMessage.value = "";
 
   try {
-    const response = await authService.login(dataLogin.value);
-
-    userStore.setUser(response.data.user);
-    await navigateTo("/users-table");
+    await useAuth.login(dataLogin.value);
+    await navigateTo("/users");
   } catch (error: any) {
     errorMessage.value =
       error.data?.message || error.message || "Email atau password salah.";
@@ -54,7 +49,7 @@ async function handleSubmit() {
           v-model="dataLogin.email"
           type="email"
           placeholder="Masukkan email"
-          autocomplete="username"
+          autocomplete="email"
           :disabled="isLoading"
         />
       </div>

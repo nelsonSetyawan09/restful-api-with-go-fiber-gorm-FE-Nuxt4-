@@ -213,13 +213,9 @@ onBeforeUnmount(() => {
 
           <!-- FOOTER -->
           <div class="shrink-0 border-t border-gray-200 p-3 text-center">
-            <NuxtLink
-              to="/notifications"
-              class="text-sm font-medium text-blue-600 hover:text-blue-700"
-              @click="closeNotification"
-            >
+            <p class="text-sm font-medium text-blue-600 hover:text-blue-700">
               View all notifications
-            </NuxtLink>
+            </p>
           </div>
         </div>
       </div>

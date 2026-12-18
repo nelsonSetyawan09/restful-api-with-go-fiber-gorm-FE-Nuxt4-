@@ -11,14 +11,14 @@ import {
 
 defineProps<{
   id: number;
-  userName: string;
+  name: string;
   email: string;
 }>();
 </script>
 
 <template>
   <div class="flex items-center gap-2">
-    <span>{{ userName }}</span>
+    <span>{{ name }}</span>
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger as-child>
@@ -27,10 +27,10 @@ defineProps<{
           />
         </TooltipTrigger>
         <TooltipContent
-          class="tooltip-username max-w-[200px] bg-neutral-300 text-black shadow spaye-y-1"
+          class="tooltip-name max-w-[200px] bg-white text-balck shadow-md spaye-y-1 border border-neutral-300"
         >
           <div>ID: {{ id }}</div>
-          <div>UserName: {{ userName }}</div>
+          <div>name: {{ name }}</div>
           <div>Email: {{ email }}</div>
         </TooltipContent>
       </Tooltip>
@@ -39,8 +39,9 @@ defineProps<{
 </template>
 
 <style>
-.tooltip-username span > svg {
-  background-color: #d4d4d4 !important;
-  fill: #d4d4d4 !important;
+.tooltip-name span > svg {
+  background-color: white;
+  fill: white;
+  border: 1px soild #d4d4d4;
 }
 </style>

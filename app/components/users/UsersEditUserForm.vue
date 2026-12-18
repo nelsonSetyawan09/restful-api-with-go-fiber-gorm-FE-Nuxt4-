@@ -1,7 +1,7 @@
 <!-- Components/Users/EditUserForm.vue -->
 <script setup lang="ts">
 import { useFormHandler } from "~/composables/useFormHandler";
-import type { User } from "~/types/user";
+import type { User } from "~~/shared/types/user";
 
 const props = defineProps<{
   userData: User | null;
@@ -16,11 +16,11 @@ const emit = defineEmits<{
 
 const { form, errors, isSaving, isFormValid, saveForm, resetForm } =
   useFormHandler<{
-    userName: string;
+    name: string;
     email: string;
     agree: boolean;
   }>({
-    userName: { rules: [(v) => (v ? null : "Nama wajib diisi")], default: "" },
+    name: { rules: [(v) => (v ? null : "Nama wajib diisi")], default: "" },
     email: {
       rules: [
         (v) => (v ? null : "Nama wajib diisi"),
@@ -45,7 +45,7 @@ watch(
   () => props.userData,
   (val) => {
     if (!val) return;
-    form.userName = val.userName;
+    form.name = val.name;
     form.email = val.email;
   },
   { immediate: true },
@@ -56,7 +56,7 @@ const submit = () => {
     (data) =>
       emit("hanldeEditUser", {
         id: props.userData!.id,
-        userName: data.userName,
+        name: data.name,
         email: data.email,
       }),
     { mock: true }, // 🔥 tanpa delay
@@ -74,15 +74,15 @@ const close = () => {
     <form @submit.prevent="submit" class="space-y-5">
       <!-- NAME -->
       <div class="space-y-2">
-        <SV-Label for="username">UserName</SV-Label>
+        <SV-Label for="name">name</SV-Label>
         <SV-Input
-          id="username"
-          v-model="form.userName"
+          id="name"
+          v-model="form.name"
           type="text"
-          :class="errors.userName ? 'border-red-500' : ''"
+          :class="errors.name ? 'border-red-500' : ''"
         />
-        <p v-if="errors.userName" class="text-sm text-red-500">
-          {{ errors.userName }}
+        <p v-if="errors.name" class="text-sm text-red-500">
+          {{ errors.name }}
         </p>
       </div>
 
