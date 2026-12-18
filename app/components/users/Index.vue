@@ -1,36 +1,49 @@
+<!-- app/components/users/index.vue -->
 <script setup lang="ts">
 import { ref, watch } from "vue";
 
-import type { User } from "~/types/user";
 import type { TableColumn } from "~/types/table";
 
 import { userColumns } from "~/config/tables/users";
 
 import UserNameWithTooltip from "./UsersWithUserNameTooltip.vue";
-import TableImage from "../features/table/TableImage.vue";
 
 import { Pencil } from "lucide-vue-next";
 
 import { paginationConfig } from "~/config/tables/pagination";
-
-import { useTableSorting } from "~/composables/table/useTableSorting.ts";
+import { useTableQuery } from "~/composables/useQueryTable.ts";
 import { useTableSelection } from "~/composables/table/useTableSelection.ts";
-import { useCursorPagination } from "~/composables/table/useCursorPagination.ts";
 
-const rows = ref<User[]>([]);
-const totalItems = ref(0);
-const loading = ref(false);
+const useUsers = useUsersStore();
+const { users: rows, meta } = storeToRefs(useUsers);
+const { fetchUsers } = useUsers;
+
+const loadingGetUsers = ref(false);
 const columns: TableColumn<User>[] = userColumns;
+const pageSizeOptions = paginationConfig.users.pageSizeOptions;
 
 const userDataEdit = ref<User | null>(null);
 const isEditOpen = ref(false);
 
-const { defaultPageSize, pageSizeOptions } = paginationConfig.users;
-
-const { sortBy, sortOrder, handleSort } = useTableSorting<User>(
-  "userName",
-  "asc",
-);
+const {
+  page,
+  limit,
+  sortBy,
+  sortOrder,
+  total,
+  hasPrev,
+  hasNext,
+  next,
+  prev,
+  handleSort,
+} = useTableQuery<User>(meta, {
+  defaultSortBy: "created_at",
+  defaultSortOrder: SORT_ORDER.DESC,
+  allowedLimits: pageSizeOptions,
+  sortableKeys: columns
+    .filter((c) => c.sortable)
+    .map((c) => c.key as keyof User),
+});
 
 const {
   selectedIds,
@@ -39,19 +52,6 @@ const {
   toggleAllSelection,
   clearSelection,
 } = useTableSelection(rows, "id");
-
-const {
-  pageSize,
-  cursor,
-  nextCursor,
-  prevCursor,
-  next,
-  prev,
-  setCursors,
-  resetCursor,
-} = useCursorPagination({
-  defaultPageSize,
-});
 
 // ==========================================
 // EDIT USER
@@ -76,52 +76,27 @@ function handleEditUser(data: User) {
 // ==========================================
 
 async function fetchData() {
-  loading.value = true;
-
+  console.log("fetchData");
+  if (loadingGetUsers.value) return;
+  loadingGetUsers.value = true;
   try {
-    const res = await $fetch<{
-      data: User[];
-      nextCursor: number | null;
-      prevCursor: number | null;
-      totalItems: number;
-    }>("/api/users/cursor", {
-      query: {
-        cursor: cursor.value ?? undefined,
-        sort: sortBy.value
-          ? `${String(sortBy.value)}:${sortOrder.value}`
-          : undefined,
-        limit: pageSize.value,
-      },
+    await fetchUsers({
+      sort_by: sortBy.value ?? undefined,
+      sort_order: sortOrder.value,
+      page: page.value,
+      limit: limit.value,
     });
-
-    rows.value = res.data;
-    totalItems.value = res.totalItems;
-
-    setCursors(res.nextCursor, res.prevCursor);
   } finally {
-    loading.value = false;
+    loadingGetUsers.value = false;
   }
 }
 
 // ==========================================
 // WATCH
-// ==========================================
+// =========================================
 
-// Watch query parameters
-watch([pageSize, sortBy, sortOrder], () => {
-  clearSelection();
-
-  if (cursor.value !== null) {
-    resetCursor(); // ibaratkan page, dikembalikan ke page=1
-    // return;
-  }
-
-  fetchData();
-});
-
-// Watch cursor
 watch(
-  cursor,
+  [page, limit, sortBy, sortOrder],
   () => {
     clearSelection();
     fetchData();
@@ -135,9 +110,12 @@ watch(
     <TableBaseGridTable
       :columns="columns"
       :rows="rows"
-      :loading="loading"
+      :loading="loadingGetUsers"
+      :sort-by="sortBy"
+      :sort-order="sortOrder"
       height="500px"
       empty-text="No users found"
+      @sort="handleSort"
     >
       <!-- HEADER -->
       <template #header>
@@ -167,32 +145,9 @@ watch(
         />
       </template>
 
-      <!-- IMAGE -->
-      <template #cell-img="{ row }">
-        <TableImage :src="row.img" :alt="row.userName" />
-      </template>
-
       <!-- USER NAME -->
-      <template #cell-userName="{ row }">
-        <UserNameWithTooltip
-          :id="row.id"
-          :user-name="row.userName"
-          :email="row.email"
-        />
-      </template>
-
-      <!-- SORTABLE USER NAME HEADER -->
-      <template #header-userName="{ column }">
-        <SV-Button
-          class="flex justify-between gap-2 w-full bg-transparent text-gray hover:bg-transparent"
-          @click="handleSort(column.key as keyof User)"
-        >
-          {{ column.label }}
-
-          <span v-if="sortBy === column.key">
-            {{ sortOrder === "asc" ? "↑" : "↓" }}
-          </span>
-        </SV-Button>
+      <template #cell-name="{ row }">
+        <UserNameWithTooltip :id="row.id" :name="row.name" :email="row.email" />
       </template>
 
       <!-- ACTIONS -->
@@ -208,13 +163,13 @@ watch(
         <div class="w-full">
           <div>
             <span class="text-sm text-gray-500">
-              Total: {{ totalItems }} users
+              Total: {{ total }} users
             </span>
           </div>
           <div class="flex items-center justify-between mt-4">
             <div class="flex items-center gap-2">
               <span class="text-sm">Rows:</span>
-              <SV-Select v-model="pageSize">
+              <SV-Select v-model="limit">
                 <SV-SelectTrigger>
                   <SV-SelectValue class="w-4" />
                 </SV-SelectTrigger>
@@ -231,9 +186,9 @@ watch(
             </div>
             <div>
               <TablePaging
-                :has-prev="prevCursor !== null"
-                :has-next="nextCursor !== null"
-                :loading="loading"
+                :has-prev="hasPrev"
+                :has-next="hasNext"
+                :loading="loadingGetUsers"
                 @prev="prev"
                 @next="next"
               />

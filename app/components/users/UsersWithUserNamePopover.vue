@@ -3,14 +3,14 @@ import { AlertCircle } from "lucide-vue-next";
 
 defineProps<{
   id: number;
-  userName: string;
+  name: string;
   email: string;
 }>();
 </script>
 
 <template>
   <div class="flex items-center gap-2">
-    <span>{{ userName }}</span>
+    <span>{{ name }}</span>
 
     <SV-Popover>
       <SV-PopoverTrigger as-child>

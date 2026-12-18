@@ -10,11 +10,9 @@ export interface TableColumn<T> {
   align?: "left" | "center" | "right";
 }
 
-export type SortDirection = "asc" | "desc";
-
 export interface TableSort {
   key: string;
-  direction: SortDirection;
+  direction: SortOrder;
 }
 
 export interface TablePagination {

@@ -1,6 +1,5 @@
+<!-- app/components/features/table/TableBaseGridTable.vue -->
 <script setup lang="ts" generic="T extends object">
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
-
 import type { CSSProperties } from "vue";
 import type { TableColumn } from "~/types/table";
 
@@ -10,13 +9,21 @@ interface Props {
   loading?: boolean;
   emptyText?: string;
   height?: string | number;
+  sortBy?: keyof T | null;
+  sortOrder?: SortOrder;
 }
 
 const props = withDefaults(defineProps<Props>(), {
   loading: false,
   emptyText: "No data available",
   rows: () => [],
+  sortBy: null,
+  sortOrder: SORT_ORDER.ASC,
 });
+
+const emit = defineEmits<{
+  (e: "sort", key: keyof T): void;
+}>();
 
 // ==========================================
 // WIDTH OBSERVER
@@ -194,6 +201,18 @@ function getAlignment(column: TableColumn<T>) {
   }
 }
 
+// ======================
+// sortable
+// ======================
+
+function getAriaSort(
+  column: TableColumn<T>,
+): "ascending" | "descending" | "none" | undefined {
+  if (!column.sortable) return undefined;
+  if (props.sortBy !== column.key) return "none";
+  return props.sortOrder === SORT_ORDER.ASC ? "ascending" : "descending";
+}
+
 // ==========================================
 // ROW KEY
 // ==========================================
@@ -238,9 +257,22 @@ function getRowKey(row: T, index: number): string | number {
             class="border-r border-b border-gray-300 bg-gray-200 px-4 py-3 text-sm font-semibold last:border-r-0"
             :style="getStickyStyle(index, 'header')"
             :class="getAlignment(column)"
+            :aria-sort="getAriaSort(column)"
           >
             <slot :name="`header-${String(column.key)}`" :column="column">
-              {{ column.label }}
+              <button
+                v-if="column.sortable"
+                type="button"
+                class="flex w-full cursor-pointer items-center justify-between gap-2 font-semibold"
+                @click="emit('sort', column.key as keyof T)"
+              >
+                <span>{{ column.label }}</span>
+                <span v-if="sortBy === column.key">
+                  {{ sortOrder === SORT_ORDER.ASC ? "↑" : "↓" }}
+                </span>
+                <span v-else class="opacity-30">↕</span>
+              </button>
+              <template v-else>{{ column.label }}</template>
             </slot>
           </div>
         </div>

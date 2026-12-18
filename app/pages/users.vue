@@ -1,7 +1,7 @@
 <!-- pages/users.vue -->
 <template>
   <div>
-    <UsersTableUsersCursor />
+    <Users />
   </div>
 </template>
 

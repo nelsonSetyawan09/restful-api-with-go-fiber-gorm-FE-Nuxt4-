@@ -1,9 +1,5 @@
-import type { User } from "~/types/user";
-
-interface BaseResponse {
-  status: number;
-  message: string;
-}
+import type { User } from "./user";
+import type { BaseResponse } from "./base-error";
 
 export interface LoginPayload {
   email: string;
@@ -21,11 +17,6 @@ export interface LoginResponse extends BaseResponse {
   };
 }
 
-export interface ErrorResponse {
-  statusCode: number;
-  statusMessage: string;
-}
-
 export interface RefreshTokenResponse extends BaseResponse {
   data: {
     access_token: string;
@@ -34,4 +25,16 @@ export interface RefreshTokenResponse extends BaseResponse {
     expires_in: number;
     refresh_expires_in: number;
   };
+}
+
+export interface MeResponse extends BaseResponse {
+  data: User;
+}
+
+export interface SessionTokens {
+  accessToken: string;
+  refreshToken: string;
+  tokenType: string;
+  accessExpiresAt: number; // epoch ms
+  refreshExpiresAt: number; // epoch ms
 }

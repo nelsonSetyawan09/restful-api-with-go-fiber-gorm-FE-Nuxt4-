@@ -1,22 +1,15 @@
-export default defineNuxtRouteMiddleware(async (to) => {
-  const authStore = useAuthStore();
+const publicRoutes = ["/login"];
 
-  console.log("[Middleware] initialized:", authStore.initialized);
+export default defineNuxtRouteMiddleware((to) => {
+  const { loggedIn, user } = useUserSession();
+  const isPublic = publicRoutes.includes(to.path);
 
-  if (!authStore.initialized) {
-    await authStore.initializeAuth();
-  }
+  // belum login → hanya boleh ke halaman publik
+  if (!loggedIn.value) return isPublic ? undefined : navigateTo("/login");
 
-  console.log("[Middleware] authenticated:", authStore.isAuthenticated);
+  // sudah login tapi bukan admin → paksa ke /login
+  if (!isAdmin(user.value)) return isPublic ? undefined : navigateTo("/login");
 
-  const publicPages = ["/login", "/register"];
-  const isPublicPage = publicPages.includes(to.path);
-
-  if (!authStore.isAuthenticated && !isPublicPage) {
-    return navigateTo("/login");
-  }
-
-  if (authStore.isAuthenticated && isPublicPage) {
-    return navigateTo("/");
-  }
+  // admin yang membuka /login → ke beranda
+  if (to.path === "/login") return navigateTo("/");
 });
