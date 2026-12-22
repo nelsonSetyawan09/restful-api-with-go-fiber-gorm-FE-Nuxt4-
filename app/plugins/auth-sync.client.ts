@@ -1,6 +1,5 @@
 export default defineNuxtPlugin((nuxtApp) => {
   const auth = useAuthStore();
-  const router = useRouter();
   const visibility = useDocumentVisibility();
 
   // 1) saat aplikasi selesai dimuat

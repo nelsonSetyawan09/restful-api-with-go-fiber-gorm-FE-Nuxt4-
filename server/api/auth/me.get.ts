@@ -4,12 +4,15 @@ export default defineEventHandler(async (event) => {
   // role bisa berubah sejak login, jadi cek lagi dari data terbaru
   if (!isAdmin(res.data)) {
     await clearUserSession(event);
-    throw createError({
-      statusCode: 403,
-      statusMessage: "Akses ditolak: hanya admin",
-    });
+    throw notAdminError();
   }
 
-  await setUserSession(event, { user: res.data }); // sinkronkan user di session
+  // tulis cookie hanya kalau data user berubah. Menulis ulang selalu bisa
+  // menimpa cookie yang baru di-refresh request lain dengan token lama.
+  const current = (await getUserSession(event)).user;
+  if (JSON.stringify(current) !== JSON.stringify(res.data)) {
+    await setUserSession(event, { user: res.data });
+  }
+
   return { user: res.data };
 });

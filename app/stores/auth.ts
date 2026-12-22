@@ -38,7 +38,12 @@ export const useAuthStore = defineStore("useAuth", () => {
   }
 
   async function logout() {
-    await clear();
+    try {
+      await $fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // abaikan: lihat catatan di bawah
+    }
+    await fetchSession(); // baca ulang sesi → kosong → loggedIn jadi false
     await navigateTo("/login");
   }
 

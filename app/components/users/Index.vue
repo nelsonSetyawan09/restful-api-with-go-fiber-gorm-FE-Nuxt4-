@@ -1,18 +1,13 @@
 <!-- app/components/users/index.vue -->
 <script setup lang="ts">
-import { ref, watch } from "vue";
-
 import type { TableColumn } from "~/types/table";
 
 import { userColumns } from "~/config/tables/users";
 
-import UserNameWithTooltip from "./UsersWithUserNameTooltip.vue";
-
 import { Pencil } from "lucide-vue-next";
 
 import { paginationConfig } from "~/config/tables/pagination";
-import { useTableQuery } from "~/composables/useQueryTable.ts";
-import { useTableSelection } from "~/composables/table/useTableSelection.ts";
+import type { UserEditItem } from "~/types/user";
 
 const useUsers = useUsersStore();
 const { users: rows, meta } = storeToRefs(useUsers);
@@ -22,8 +17,9 @@ const loadingGetUsers = ref(false);
 const columns: TableColumn<User>[] = userColumns;
 const pageSizeOptions = paginationConfig.users.pageSizeOptions;
 
-const userDataEdit = ref<User | null>(null);
+const userDataEdit = ref<UserEditItem | null>(null);
 const isEditOpen = ref(false);
+let refetchQueued = false; // ibaratkan user klik active (masih berjalan) dan langsung klik pending/inactive lagi
 
 const {
   page,
@@ -33,6 +29,8 @@ const {
   total,
   hasPrev,
   hasNext,
+  filters,
+  setFilters,
   next,
   prev,
   handleSort,
@@ -43,6 +41,7 @@ const {
   sortableKeys: columns
     .filter((c) => c.sortable)
     .map((c) => c.key as keyof User),
+  filterKeys: ["search", "status"],
 });
 
 const {
@@ -53,6 +52,26 @@ const {
   clearSelection,
 } = useTableSelection(rows, "id");
 
+const search = computed(() => filters.value.search ?? "");
+const status = computed(() => filters.value.status ?? "");
+
+const searchInput = useDebouncedSearch(search, (term) =>
+  setFilters({ search: term }),
+);
+
+const statusSelect = computed<StatusUserFilter>({
+  get() {
+    // validasi, supaya ?status=ngawur jadi 'all'
+    const found = STATUS_USER_OPTIONS.find(
+      (o) => o.value === filters.value.status,
+    );
+    return found?.value ?? "all";
+  },
+  set(value) {
+    setFilters({ status: value === "all" ? undefined : value });
+  },
+});
+
 // ==========================================
 // EDIT USER
 // ==========================================
@@ -62,13 +81,11 @@ function handleShowEditUserDialog(user: User) {
   isEditOpen.value = true;
 }
 
-function handleEditUser(data: User) {
-  rows.value = rows.value.map((row) =>
-    row.id === data.id ? { ...row, ...data } : row,
-  );
-
+function handleEditUser() {
   isEditOpen.value = false;
   userDataEdit.value = null;
+
+  if (sortBy.value === "name") fetchData();
 }
 
 // ==========================================
@@ -76,16 +93,24 @@ function handleEditUser(data: User) {
 // ==========================================
 
 async function fetchData() {
-  console.log("fetchData");
-  if (loadingGetUsers.value) return;
+  if (loadingGetUsers.value) {
+    refetchQueued = true;
+    return;
+  }
+
   loadingGetUsers.value = true;
   try {
-    await fetchUsers({
-      sort_by: sortBy.value ?? undefined,
-      sort_order: sortOrder.value,
-      page: page.value,
-      limit: limit.value,
-    });
+    do {
+      refetchQueued = false;
+      await fetchUsers({
+        sort_by: sortBy.value ?? undefined,
+        sort_order: sortOrder.value,
+        page: page.value,
+        limit: limit.value,
+        search: search.value || undefined,
+        status: status.value || undefined,
+      });
+    } while (refetchQueued);
   } finally {
     loadingGetUsers.value = false;
   }
@@ -96,7 +121,7 @@ async function fetchData() {
 // =========================================
 
 watch(
-  [page, limit, sortBy, sortOrder],
+  [page, limit, sortBy, sortOrder, search, status],
   () => {
     clearSelection();
     fetchData();
@@ -119,35 +144,71 @@ watch(
     >
       <!-- HEADER -->
       <template #header>
-        <div>
-          <h2 class="text-lg font-semibold">Users</h2>
-          <p class="text-sm text-gray-500">Manage users and permissions</p>
+        <div class="flex items-center gap-2">
+          <SV-Input
+            v-model="searchInput"
+            type="search"
+            placeholder="Search by name..."
+            class="w-60"
+          />
+
+          <SV-Select v-model="statusSelect">
+            <SV-SelectTrigger class="w-36">
+              <SV-SelectValue placeholder="All status" />
+            </SV-SelectTrigger>
+            <SV-SelectContent>
+              <SV-SelectItem
+                v-for="option in STATUS_USER_OPTIONS"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </SV-SelectItem>
+            </SV-SelectContent>
+          </SV-Select>
         </div>
       </template>
 
       <!-- SELECT ALL -->
       <template #header-select>
-        <input
-          type="checkbox"
-          class="cursor-pointer"
-          :checked="isAllSelected"
-          @change="toggleAllSelection"
+        <SV-Checkbox
+          class="cursor-pointer bg-neutral-100"
+          :model-value="isAllSelected"
+          @update:model-value="toggleAllSelection"
         />
       </template>
 
       <!-- SELECT ROW -->
       <template #cell-select="{ row }">
-        <input
-          type="checkbox"
+        <SV-Checkbox
           class="cursor-pointer"
-          :checked="selectedIds.has(row.id)"
-          @change="toggleRowSelection(row)"
+          :model-value="selectedIds.has(row.id)"
+          @update:model-value="toggleRowSelection(row)"
         />
       </template>
 
       <!-- USER NAME -->
       <template #cell-name="{ row }">
-        <UserNameWithTooltip :id="row.id" :name="row.name" :email="row.email" />
+        <UsersWithUserNameTooltip v-bind="row" />
+      </template>
+
+      <!-- USER NAME -->
+      <template #cell-status="{ row }">
+        <SV-Badge>
+          {{ row.status }}
+        </SV-Badge>
+      </template>
+
+      <template #cell-phone="{ row }">
+        {{ normalizePhone(row.phone ?? "") }}
+      </template>
+
+      <template #cell-created_at="{ row }">
+        {{ formatDate(row.created_at) }}
+      </template>
+
+      <template #cell-updated_at="{ row }">
+        {{ formatDate(row.updated_at) }}
       </template>
 
       <!-- ACTIONS -->
@@ -171,7 +232,7 @@ watch(
               <span class="text-sm">Rows:</span>
               <SV-Select v-model="limit">
                 <SV-SelectTrigger>
-                  <SV-SelectValue class="w-4" />
+                  <SV-SelectValue class="w-6" />
                 </SV-SelectTrigger>
                 <SV-SelectContent>
                   <SV-SelectItem
