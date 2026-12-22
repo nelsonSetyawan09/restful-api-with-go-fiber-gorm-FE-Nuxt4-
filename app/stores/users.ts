@@ -4,7 +4,6 @@ export const useUsersStore = defineStore("useUsers", () => {
   const meta = ref<MetaPagination | null>(null);
 
   async function fetchUsers(query: UsersQuery = {}) {
-    console.log("usetores");
     try {
       const res = await $api<UsersResponse>("/api/admin/users", { query });
       users.value = res.data ?? [];
@@ -14,5 +13,22 @@ export const useUsersStore = defineStore("useUsers", () => {
     }
   }
 
-  return { users, meta, fetchUsers };
+  // sengaja tidak try/catch: biar pemanggil bisa menampilkan pesan error
+  async function updateUser(
+    id: number | string,
+    payload: Partial<UpdateUserByAdminPayload>,
+  ) {
+    const res = await $api<UpdateUserByAdminResponse>(
+      `/api/admin/users/${id}`,
+      {
+        method: "PATCH",
+        body: payload,
+      },
+    );
+    const i = users.value.findIndex((u) => u.id === res.data.id);
+    if (i !== -1) users.value[i] = res.data; // sinkronkan baris tabel
+    return res.data;
+  }
+
+  return { users, meta, fetchUsers, updateUser };
 });

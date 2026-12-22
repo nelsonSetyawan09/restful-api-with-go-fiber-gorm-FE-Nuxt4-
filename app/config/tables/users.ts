@@ -4,11 +4,13 @@ import type { TableColumn } from "@/types/table";
 
 export const userColumns: TableColumn<User>[] = [
   { key: "select", label: "", width: 48, sticky: "left", align: "center" },
-  { key: "id", label: "ID", width: 180, sticky: "left" },
+  { key: "id", label: "ID", width: 100, sticky: "left" },
   { key: "name", label: "Name", width: 360, sortable: true },
   { key: "email", label: "Email", width: 300 },
   { key: "address", label: "Address", width: 300 },
   { key: "phone", label: "Phone", width: 300 },
+  { key: "status", label: "Status", width: 300 },
+
   { key: "created_at", label: "Created", width: 300, sortable: true },
   { key: "updated_at", label: "Updated", width: 300 },
   {

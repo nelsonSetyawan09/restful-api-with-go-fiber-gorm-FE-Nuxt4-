@@ -1,20 +1,19 @@
 <!-- components/Users/EditUserModal -->
 <script setup lang="ts">
-import EditUserForm from "./UsersEditUserForm.vue";
-import type { User } from "~~/shared/types/user.ts";
+import type { UserEditItem } from "~/types/user";
 
 const props = defineProps<{
   isEditOpen: boolean;
-  userData: User | null;
+  userData: UserEditItem | null;
 }>();
 
 const emit = defineEmits<{
   (e: "update:open", v: boolean): void;
-  (e: "handleEditUser", data: User): void;
+  (e: "handleEditUser"): void;
 }>();
 
-const handleEditUser = (data: User) => {
-  emit("handleEditUser", data);
+const handleEditUser = () => {
+  emit("handleEditUser");
 };
 
 const closeDialog = () => emit("update:open", false);
@@ -30,7 +29,7 @@ const closeDialog = () => emit("update:open", false);
       <SV-DialogClose as-child class="">
         <SV-Button
           size="icon"
-          aria-label="Submit"
+          aria-label="Close"
           class="absolute top-3 right-3 p-1 bg-transparent hover:bg-transparent cursor-pointer"
           @click="closeDialog"
         >
@@ -40,10 +39,12 @@ const closeDialog = () => emit("update:open", false);
           />
         </SV-Button>
       </SV-DialogClose>
-      <EditUserForm
-        :user-data="userData"
-        @hanlde-edit-user="handleEditUser"
-        @close-dialog="closeDialog"
+
+      <UsersEditUserForm
+        v-if="userData"
+        :item="userData"
+        @close="closeDialog"
+        @saved="handleEditUser"
       />
     </SV-DialogContent>
   </SV-Dialog>

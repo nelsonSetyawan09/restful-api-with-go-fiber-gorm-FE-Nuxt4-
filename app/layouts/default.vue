@@ -16,7 +16,7 @@
           </h1>
           <div class="flex justify-end items-center gap-2 font-semibold">
             <NotificationBell />
-            <span>Welcome, Nelson!!!</span>
+            <HeaderContainer />
           </div>
         </div>
 
@@ -33,7 +33,7 @@ const { title } = useMenuTitle();
 
 useHead({
   title,
-  titleTemplate: (t) => (t ? `${t} · Nuxt Finance` : "Nuxt Finance"),
+  titleTemplate: (t) => (t ? `${t} · Nuxt Admin` : "Nuxt Admin"),
 });
 const route = useRoute();
 
