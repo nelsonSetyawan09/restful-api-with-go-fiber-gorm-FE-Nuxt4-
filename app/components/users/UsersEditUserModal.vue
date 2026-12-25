@@ -8,12 +8,12 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "update:open", v: boolean): void;
-  (e: "handleEditUser"): void;
+  "update:open": [value: boolean];
+  saved: [user: User];
 }>();
 
-const handleEditUser = () => {
-  emit("handleEditUser");
+const saved = (user?: User) => {
+  emit("saved", user as User);
 };
 
 const closeDialog = () => emit("update:open", false);
@@ -44,7 +44,7 @@ const closeDialog = () => emit("update:open", false);
         v-if="userData"
         :item="userData"
         @close="closeDialog"
-        @saved="handleEditUser"
+        @saved="saved"
       />
     </SV-DialogContent>
   </SV-Dialog>

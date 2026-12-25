@@ -7,8 +7,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  (e: "saved"): void;
-  (e: "close"): void;
+  saved: [user?: User];
+  close: [];
 }>();
 
 const useUsers = useUsersStore();
@@ -71,11 +71,12 @@ const submit = async () => {
   isSaving.value = true;
   serverError.value = "";
   try {
-    // payload kosong (mis. hanya menambah spasi): tidak perlu request
+    let user: User | null = null;
     if (Object.keys(payload).length) {
-      await useUsers.updateUser(props.item.id, payload);
+      const res = await useUsers.updateUser(props.item.id, payload);
+      user = res.data;
     }
-    emit("saved");
+    emit("saved", user as User);
   } catch (e: any) {
     serverError.value = e?.data?.statusMessage ?? "Gagal menyimpan perubahan";
   } finally {
