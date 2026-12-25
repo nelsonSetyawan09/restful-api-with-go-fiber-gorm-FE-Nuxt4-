@@ -10,7 +10,9 @@ import { paginationConfig } from "~/config/tables/pagination";
 import type { UserEditItem } from "~/types/user";
 
 const useUsers = useUsersStore();
-const { users: rows, meta } = storeToRefs(useUsers);
+const rows = ref<User[]>([]);
+const meta = ref<MetaPagination | null>(null);
+
 const { fetchUsers } = useUsers;
 
 const loadingGetUsers = ref(false);
@@ -81,7 +83,10 @@ function handleShowEditUserDialog(user: User) {
   isEditOpen.value = true;
 }
 
-function handleEditUser() {
+function saved(user: User) {
+  const i = rows.value.findIndex((u) => u.id === user?.id);
+  if (i !== -1) rows.value[i] = user; // sinkronkan baris tabel
+
   isEditOpen.value = false;
   userDataEdit.value = null;
 
@@ -102,7 +107,7 @@ async function fetchData() {
   try {
     do {
       refetchQueued = false;
-      await fetchUsers({
+      const res = await fetchUsers({
         sort_by: sortBy.value ?? undefined,
         sort_order: sortOrder.value,
         page: page.value,
@@ -110,6 +115,8 @@ async function fetchData() {
         search: search.value || undefined,
         status: status.value || undefined,
       });
+      rows.value = res?.data ?? [];
+      meta.value = res?.meta ?? null;
     } while (refetchQueued);
   } finally {
     loadingGetUsers.value = false;
@@ -264,7 +271,7 @@ watch(
       :user-data="userDataEdit"
       :is-edit-open="isEditOpen"
       @update:open="isEditOpen = $event"
-      @handle-edit-user="handleEditUser"
+      @saved="saved"
     />
   </div>
 </template>
