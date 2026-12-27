@@ -2,11 +2,11 @@
 <script setup lang="ts">
 import type { TableColumn } from "~/types/table";
 
-import { userColumns } from "~/config/tables/users";
+import { userColumns } from "~/config/table/user";
 
 import { Pencil } from "lucide-vue-next";
 
-import { paginationConfig } from "~/config/tables/pagination";
+import { paginationConfig } from "~/config/table/pagination";
 import type { UserEditItem } from "~/types/user";
 
 const useUsers = useUsersStore();
@@ -194,14 +194,12 @@ watch(
         />
       </template>
 
-      <!-- USER NAME -->
       <template #cell-name="{ row }">
         <UsersWithUserNameTooltip v-bind="row" />
       </template>
 
-      <!-- USER NAME -->
       <template #cell-status="{ row }">
-        <SV-Badge>
+        <SV-Badge :variant="row.status" class="capitalize">
           {{ row.status }}
         </SV-Badge>
       </template>
