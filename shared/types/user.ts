@@ -1,16 +1,17 @@
-import type { SortOrder } from "../utils/sort";
-
 export interface User {
-  id: number;
+  id: string;
   name: string;
   email: string;
   address?: string;
   phone?: string;
   role: string;
-  status: string;
+  status: UserStatus;
+  product_count: number;
   created_at: string;
   updated_at: string;
 }
+
+export type UserOption = Pick<User, "id" | "name">;
 
 export interface UsersQuery {
   search?: string;
@@ -19,13 +20,6 @@ export interface UsersQuery {
   status?: string;
   page?: number;
   limit?: number;
-}
-
-export interface MetaPagination {
-  page: number;
-  limit: number;
-  total: number;
-  total_pages: number;
 }
 
 export interface UsersResponse extends BaseResponse {

@@ -6,3 +6,5 @@ export const STATUS_USER_OPTIONS = [
 ] as const;
 
 export type StatusUserFilter = (typeof STATUS_USER_OPTIONS)[number]["value"];
+
+export type UserStatus = Exclude<StatusUserFilter, "all">;
