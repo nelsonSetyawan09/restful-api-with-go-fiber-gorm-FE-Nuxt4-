@@ -18,6 +18,9 @@ const loadingGetProducts = ref(false);
 const columns: TableColumn<Product>[] = productColumns;
 const pageSizeOptions = paginationConfig.products.pageSizeOptions;
 
+const productDataEdit = ref<ProductEditItem | null>(null);
+const isEditOpen = ref(false);
+
 let refetchQueued = false; // ibaratkan user klik active (masih berjalan) dan langsung klik pending/inactive lagi
 
 const {
@@ -88,6 +91,21 @@ const selectedUser = computed<UserOption | undefined>({
     setFilters({ user_id: user?.id, user_name: user?.name });
   },
 });
+
+function handleShowProductEditModal(row: Product) {
+  productDataEdit.value = { ...row };
+  isEditOpen.value = true;
+}
+
+function saved(product: Product) {
+  const i = rows.value.findIndex((u) => u.id === product?.id);
+  if (i !== -1) rows.value[i] = product; // sinkronkan baris tabel
+
+  isEditOpen.value = false;
+  productDataEdit.value = null;
+
+  if (sortBy.value === "name") fetchData();
+}
 
 // ==========================================
 // FETCH DATA
@@ -217,9 +235,9 @@ watch(
 
       <!-- ACTIONS -->
       <template #cell-actions="{ row }">
-        <SV-Button size="sm">
+        <SV-Button size="sm" @click="handleShowProductEditModal(row)">
           <Pencil :size="14" />
-          Edit
+          Edit Status
         </SV-Button>
       </template>
 
@@ -262,5 +280,13 @@ watch(
         </div>
       </template>
     </TableBaseGridTable>
+
+    <ProductEditStatusModal
+      v-if="isEditOpen && productDataEdit"
+      :item="productDataEdit"
+      :is-edit-open="isEditOpen"
+      @update:open="isEditOpen = $event"
+      @saved="saved"
+    />
   </div>
 </template>
