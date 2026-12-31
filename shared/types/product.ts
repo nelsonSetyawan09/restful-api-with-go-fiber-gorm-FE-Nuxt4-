@@ -1,5 +1,5 @@
 export interface Product {
-  id: number;
+  id: string;
   user_id: string;
   name: string;
   image_url: string[];
@@ -26,4 +26,12 @@ export interface ProductsQuery {
   status?: string;
   page?: number;
   limit?: number;
+}
+
+export interface UpdateProductStatusPayload {
+  status: ProductStatus;
+}
+
+export interface UpdateProductStatusResponse extends BaseResponse {
+  data: Product;
 }

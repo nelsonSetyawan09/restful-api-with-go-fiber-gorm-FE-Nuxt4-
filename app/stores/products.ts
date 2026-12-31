@@ -12,5 +12,20 @@ export const useProductsStore = defineStore("useProducts", () => {
     }
   }
 
-  return { fetchProducts };
+  function updateProductStatus(
+    id: string,
+    payload: UpdateProductStatusPayload,
+  ) {
+    try {
+      const res = $api<UpdateProductStatusResponse>(
+        `/api/admin/products/${id}/status`,
+        { method: "PATCH", body: payload },
+      );
+      return res;
+    } catch (e) {
+      console.error(e); // atau tampilkan toast
+    }
+  }
+
+  return { fetchProducts, updateProductStatus };
 });

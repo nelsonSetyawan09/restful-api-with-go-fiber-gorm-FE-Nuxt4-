@@ -218,10 +218,7 @@ watch(
 
       <!-- ACTIONS -->
       <template #cell-actions="{ row }">
-        <SV-Button size="sm" @click="handleShowEditUserDialog(row)">
-          <Pencil :size="14" />
-          Edit
-        </SV-Button>
+        <UsersActions :user="row" @edit="handleShowEditUserDialog" />
       </template>
 
       <!-- FOOTER -->

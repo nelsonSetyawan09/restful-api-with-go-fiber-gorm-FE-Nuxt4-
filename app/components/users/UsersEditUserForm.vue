@@ -34,7 +34,7 @@ const {
     rules: [(v) => (v?.trim() ? null : "Address is required")],
   },
   status: {
-    default: "",
+    default: "active",
     rules: [(v) => (v ? null : "Status is required")],
   },
 });
