@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Package, Pencil } from "lucide-vue-next";
-
 const props = defineProps<{ user: User }>();
 const emit = defineEmits<{ edit: [user: User] }>();
 </script>
@@ -19,8 +17,7 @@ const emit = defineEmits<{ edit: [user: User] }>();
       <SV-DropdownMenuSeparator />
 
       <SV-DropdownMenuItem @select="emit('edit', props.user)">
-        <Pencil class="mr-2 size-4" />
-        Edit user
+        <Icon name="lucide:pencil" class="mr-2 size-4" /> Edit user
       </SV-DropdownMenuItem>
 
       <SV-DropdownMenuItem as-child v-if="props.user.product_count">
@@ -30,8 +27,7 @@ const emit = defineEmits<{ edit: [user: User] }>();
             query: { user_id: props.user.id, user_name: props.user.name },
           }"
         >
-          <Package class="mr-2 size-4" />
-          Lihat produk
+          <Icon name="lucide:package" class="mr-2 size-4" /> Lihat produk
         </NuxtLink>
       </SV-DropdownMenuItem>
     </SV-DropdownMenuContent>

@@ -4,8 +4,6 @@ import type { TableColumn } from "~/types/table";
 
 import { userColumns } from "~/config/table/user";
 
-import { Pencil } from "lucide-vue-next";
-
 import { paginationConfig } from "~/config/table/pagination";
 import type { UserEditItem } from "~/types/user";
 

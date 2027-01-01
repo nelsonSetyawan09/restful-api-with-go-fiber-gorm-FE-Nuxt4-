@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import { onClickOutside } from "@vueuse/core";
 
 interface Notification {
@@ -90,7 +89,7 @@ onBeforeUnmount(() => {
       :aria-expanded="isOpen"
       @click="toggleNotification"
     >
-      <Icon icon="mdi:bell-outline" size="24" />
+      <Icon name="mdi:bell-outline" size="24" />
 
       <span
         v-if="unreadCount > 0"
@@ -154,7 +153,7 @@ onBeforeUnmount(() => {
                 aria-label="Close notifications"
                 @click="closeNotification"
               >
-                <Icon icon="basil:cross-solid" size="24" />
+                <Icon name="basil:cross-solid" size="24" />
               </button>
             </div>
           </div>

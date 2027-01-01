@@ -4,8 +4,6 @@ import type { TableColumn } from "~/types/table";
 
 import { productColumns } from "~/config/table/product";
 
-import { Pencil } from "lucide-vue-next";
-
 import { paginationConfig } from "~/config/table/pagination";
 
 const useProducts = useProductsStore();
@@ -225,6 +223,10 @@ watch(
         </SV-Badge>
       </template>
 
+      <template #cell-image_url="{ row }">
+        <ImageThumbnail :src="row.image_url[0]" :alt="row.name" />
+      </template>
+
       <template #cell-created_at="{ row }">
         {{ formatDate(row.created_at) }}
       </template>
@@ -236,7 +238,7 @@ watch(
       <!-- ACTIONS -->
       <template #cell-actions="{ row }">
         <SV-Button size="sm" @click="handleShowProductEditModal(row)">
-          <Pencil :size="14" />
+          <Icon name="lucide:pencil" size="14" />
           Edit Status
         </SV-Button>
       </template>

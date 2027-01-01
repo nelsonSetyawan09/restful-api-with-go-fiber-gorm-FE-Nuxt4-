@@ -6,7 +6,7 @@ export const productColumns: TableColumn<Product>[] = [
   { key: "select", label: "", width: 48, sticky: "left", align: "center" },
   { key: "id", label: "ID", width: 160, sticky: "left" },
   { key: "name", label: "Name", width: 360, sortable: true },
-  { key: "image_url", label: "Image URL", width: 360, sortable: true },
+  { key: "image_url", label: "Image URL", width: 160, sortable: true },
   { key: "description", label: "Description", width: 360, sortable: true },
   { key: "status", label: "Status", width: 300 },
   { key: "user_id", label: "User ID", width: 180 },
