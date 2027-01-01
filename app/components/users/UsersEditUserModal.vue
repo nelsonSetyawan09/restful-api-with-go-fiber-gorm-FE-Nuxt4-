@@ -34,7 +34,7 @@ const closeDialog = () => emit("update:open", false);
           @click="closeDialog"
         >
           <Icon
-            icon="mdi:close"
+            name="mdi:close"
             class="w-5 h-5 text-neutral-700 hover:scale-[120%]"
           />
         </SV-Button>

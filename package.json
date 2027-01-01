@@ -10,15 +10,12 @@
     "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@iconify/vue": "^5.0.0",
-    "@lucide/vue": "^1.96.0",
     "@nuxt/image": "^2.0.0",
     "@pinia/nuxt": "^1.0.3",
     "@tanstack/vue-table": "^8.21.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
-    "lucide-vue-next": "^0.561.0",
     "nuxt": "^4.7.1",
     "nuxt-auth-utils": "^0.6.5",
     "pinia": "^4.1.0",
@@ -30,9 +27,16 @@
     "vue-virtual-scroller": "^2.0.0-beta.8"
   },
   "devDependencies": {
+    "@iconify-json/basil": "^1.2.4",
     "@iconify-json/heroicons-outline": "^1.2.1",
     "@iconify-json/heroicons-solid": "^1.2.1",
+    "@iconify-json/iconamoon": "^1.2.2",
+    "@iconify-json/lucide": "^1.2.171",
+    "@iconify-json/majesticons": "^1.2.5",
+    "@iconify-json/maki": "^1.2.6",
     "@iconify-json/material-symbols-light": "^1.2.49",
+    "@iconify-json/mdi": "^1.2.3",
+    "@nuxt/icon": "^2.6.5",
     "@nuxtjs/tailwindcss": "^7.0.0-beta.1",
     "@types/node": "^26.6.12",
     "@vueuse/core": "^14.4.0",

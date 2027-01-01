@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Settings } from "lucide-vue-next";
-
 const isLoadingLogout = ref(false);
 const useAuth = useAuthStore();
 
@@ -20,7 +18,7 @@ async function handlerLogout() {
   <SV-DropdownMenu>
     <SV-DropdownMenuTrigger as-child>
       <div class="border p-1.5 rounded bg-neutral-50 cursor-pointer">
-        <Settings :size="22" />
+        <Icon name="lucide:settings" size="22" />
       </div>
     </SV-DropdownMenuTrigger>
     <SV-DropdownMenuContent class="w-56" align="start">

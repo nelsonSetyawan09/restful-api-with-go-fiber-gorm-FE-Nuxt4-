@@ -6,7 +6,7 @@
     >
       <NuxtLink to="/"><Logo /></NuxtLink>
       <Icon
-        icon="iconamoon:menu-burger-horizontal-bold"
+        name="iconamoon:menu-burger-horizontal-bold"
         class="z-50 cursor-pointer left-2 top-2"
         size="30"
         @click="open = true"
@@ -16,7 +16,7 @@
         class="absolute z-90 bg-neutral-100 top-0 left-0 w-full h-screen"
       >
         <Icon
-          icon="maki:cross"
+          name="maki:cross"
           class="absolute z-90 cursor-pointer right-4 top-4"
           size="30"
           @click="open = false"

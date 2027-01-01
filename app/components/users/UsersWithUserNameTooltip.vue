@@ -1,7 +1,6 @@
 <!-- components/table/UserNameWithTooltip.vue -->
 
 <script setup lang="ts">
-import { AlertCircle } from "lucide-vue-next";
 defineProps<User>();
 </script>
 
@@ -11,7 +10,8 @@ defineProps<User>();
     <SV-TooltipProvider>
       <SV-Tooltip>
         <SV-TooltipTrigger as-child>
-          <AlertCircle
+          <Icon
+            name="lucide:circle-alert"
             class="w-4 h-4 cursor-pointer text-neutral-500 hover:text-neutral-700"
           />
         </SV-TooltipTrigger>

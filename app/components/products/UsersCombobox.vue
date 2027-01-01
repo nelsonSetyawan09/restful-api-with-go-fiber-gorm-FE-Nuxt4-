@@ -1,18 +1,4 @@
 <script setup lang="ts">
-import { Check, ChevronsUpDown } from "lucide-vue-next";
-import { Button } from "@/components/ui/button";
-import {
-  Combobox,
-  ComboboxAnchor,
-  ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxItemIndicator,
-  ComboboxList,
-  ComboboxTrigger,
-} from "@/components/ui/combobox";
-
 const selectedUser = defineModel<UserOption>();
 const { fetchUsers } = useUsersStore();
 
@@ -50,27 +36,27 @@ onMounted(loadUsers);
 </script>
 
 <template>
-  <Combobox
+  <SV-Combobox
     v-model="selectedUser"
     by="id"
     ignore-filter
     :reset-search-term-on-select="false"
     :reset-search-term-on-blur="false"
   >
-    <ComboboxAnchor as-child>
-      <ComboboxTrigger as-child>
-        <Button variant="outline" class="w-[260px] justify-between">
+    <SV-ComboboxAnchor as-child>
+      <SV-ComboboxTrigger as-child>
+        <SV-Button variant="outline" class="w-[260px] justify-between">
           <span class="truncate">{{
             selectedUser?.name ?? "Pilih user..."
           }}</span>
-          <ChevronsUpDown class="opacity-50" />
-        </Button>
-      </ComboboxTrigger>
-    </ComboboxAnchor>
+          <Icon name="lucide:chevrons-up-down" class="opacity-50" />
+        </SV-Button>
+      </SV-ComboboxTrigger>
+    </SV-ComboboxAnchor>
 
-    <ComboboxList class="w-[260px]">
-      <ComboboxInput v-model="searchInput" placeholder="Cari nama user..." />
-      <ComboboxEmpty>
+    <SV-ComboboxList class="w-[260px]">
+      <SV-ComboboxInput v-model="searchInput" placeholder="Cari nama user..." />
+      <SV-ComboboxEmpty>
         {{
           loading
             ? "Memuat..."
@@ -78,15 +64,15 @@ onMounted(loadUsers);
               ? "Gagal memuat user."
               : "User tidak ditemukan."
         }}
-      </ComboboxEmpty>
-      <ComboboxGroup>
-        <ComboboxItem v-for="user in users" :key="user.id" :value="user">
+      </SV-ComboboxEmpty>
+      <SV-ComboboxGroup>
+        <SV-ComboboxItem v-for="user in users" :key="user.id" :value="user">
           <span class="truncate">{{ user.name }}</span>
-          <ComboboxItemIndicator class="ml-auto">
-            <Check />
-          </ComboboxItemIndicator>
-        </ComboboxItem>
-      </ComboboxGroup>
-    </ComboboxList>
-  </Combobox>
+          <SV-ComboboxItemIndicator class="ml-auto">
+            <Icon name="lucide:check" class="size-4" />
+          </SV-ComboboxItemIndicator>
+        </SV-ComboboxItem>
+      </SV-ComboboxGroup>
+    </SV-ComboboxList>
+  </SV-Combobox>
 </template>

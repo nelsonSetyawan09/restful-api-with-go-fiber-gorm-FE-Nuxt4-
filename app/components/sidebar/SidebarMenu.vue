@@ -20,7 +20,7 @@
             'bg-blue-300': isActive(item.path),
           }"
         >
-          <Icon :icon="item.icon" />
+          <Icon :name="item.icon" />
 
           <span>{{ item.title }}</span>
         </NuxtLink>

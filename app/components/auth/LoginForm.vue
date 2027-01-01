@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Eye, EyeOff } from "lucide-vue-next";
-
 const dataLogin = ref<LoginPayload>({
   email: "",
   password: "",
@@ -79,8 +77,12 @@ async function handleSubmit() {
               showPassword ? 'Sembunyikan password' : 'Tampilkan password'
             "
           >
-            <EyeOff v-if="showPassword" class="size-4 text-white" />
-            <Eye v-else class="size-4 text-white" />
+            <Icon
+              name="lucide:eye-off"
+              v-if="showPassword"
+              class="size-4 text-white"
+            />
+            <Icon name="lucide:eye" v-else class="size-4 text-white" />
           </SV-button>
         </div>
       </div>

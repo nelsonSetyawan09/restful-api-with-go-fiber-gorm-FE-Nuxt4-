@@ -37,7 +37,7 @@ watch(
       class="absolute inset-0 bg-linear-to-br from-slate-600 to-slate-700"
     >
       <Icon
-        icon="mdi:mountain-outline"
+        name="mdi:mountain-outline"
         class="absolute inset-0 w-full h-full text-neutral-800"
       />
 

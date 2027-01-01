@@ -12,7 +12,16 @@ export default defineNuxtConfig({
     "@vueuse/nuxt",
     "@pinia/nuxt",
     "nuxt-auth-utils",
+    "@nuxt/icon/module",
   ],
+  icon: {
+    mode: "svg",
+    clientBundle: {
+      scan: true,
+      // nama icon yang ditulis di file .ts tidak ikut ter-scan
+      icons: ["majesticons:users", "lucide:package"],
+    },
+  },
   shadcn: {
     prefix: "SV-",
     componentDir: "@/components/ui",
